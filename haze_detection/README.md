@@ -57,31 +57,24 @@ $$H = -\sum_{i=0}^{255} p(i) \log_2(p(i))$$
 - Normalization: $H_{\text{norm}} = \frac{H}{8.0}$
 
 ### E. Calibrated Physical Haze Index (HI)
-$$\text{HI} = 100 \times \left( W_1 \cdot D + W_2 \cdot (1 - C) + W_3 \cdot (1 - S) + W_4 \cdot N \right)$$
+$$\text{HI} = 100 \times \left( W_1 \cdot D_{\text{eff}} + W_2 \cdot \text{Veil\_ratio} + W_3 \cdot C_{\text{deficit\_bg}} + W_4 \cdot S_{\text{deficit}} \right)$$
 - Weights experimentally calibrated via non-negative Ridge regression on training data:
-  - $W_1 (\text{Dark Channel}) = 0.870$
-  - $W_2 (\text{Contrast Deficit}) = 0.043$
-  - $W_3 (\text{Saturation Deficit}) = 0.043$
-  - $W_4 (\text{Atmospheric Light}) = 0.043$
+  - $W_1 (\text{Effective Dark Channel}) = 0.092$
+  - $W_2 (\text{Haze Veil Ratio}) = 0.724$
+  - $W_3 (\text{Background Contrast Deficit}) = 0.092$
+  - $W_4 (\text{Saturation Deficit}) = 0.092$
 
 ---
 
-## 4. Machine Learning Benchmark Results
+## 4. Machine Learning Benchmark Results (v2.0)
 
-Evaluated on **unseen test scenes** (with zero scene overlap or data leakage):
+Evaluated on **52 unseen test images** across 21 region-aware optical features (with zero scene overlap or data leakage):
 
 | Model | 5-Fold CV Accuracy | Test Accuracy | Test Weighted F1 |
 | :--- | :---: | :---: | :---: |
-| **Random Forest Classifier** *(Selected)* | **100.00% (±0.00%)** | **98.00%** | **97.99%** |
-| **Support Vector Machine (RBF Kernel)** | 96.50% (±2.00%) | 98.00% | 97.99% |
-| **Logistic Regression** | 94.00% (±3.74%) | 98.00% | 97.99% |
-
-### Top Discriminating Features (Random Forest Gini Impurity)
-1. `dark_channel_mean` (0.428)
-2. `saturation_deficit` (0.174)
-3. `rms_contrast` (0.112)
-4. `atmospheric_light_scalar` (0.098)
-5. `entropy_global` (0.065)
+| **Support Vector Machine (RBF Kernel)** *(Selected)* | **99.01% (±1.21%)** | **98.08%** | **98.07%** |
+| **Random Forest Classifier** | 98.04% (±2.85%) | 96.15% | 96.16% |
+| **Logistic Regression** | 97.54% (±2.21%) | 96.15% | 96.09% |
 
 ---
 
