@@ -1,0 +1,35 @@
+{
+    "best_model": "svm",
+    "results": {
+        "random_forest": {
+            "cv_accuracy_mean": 0.9804,
+            "cv_accuracy_std": 0.0285,
+            "test_accuracy": 0.9615,
+            "test_precision": 0.9633,
+            "test_recall": 0.9615,
+            "test_f1": 0.9616
+        },
+        "svm": {
+            "cv_accuracy_mean": 0.9901,
+            "cv_accuracy_std": 0.0121,
+            "test_accuracy": 0.9808,
+            "test_precision": 0.9825,
+            "test_recall": 0.9808,
+            "test_f1": 0.9807
+        },
+        "logistic_regression": {
+            "cv_accuracy_mean": 0.9754,
+            "cv_accuracy_std": 0.0221,
+            "test_accuracy": 0.9615,
+            "test_precision": 0.967,
+            "test_recall": 0.9615,
+            "test_f1": 0.9609
+        }
+    },
+    "calibrated_weights": {
+        "W1_effective_dark_channel": 0.092,
+        "W2_haze_veil_ratio": 0.724,
+        "W3_background_contrast_deficit": 0.092,
+        "W4_saturation_deficit": 0.092
+    }
+}

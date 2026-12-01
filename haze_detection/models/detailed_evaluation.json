@@ -1,0 +1,257 @@
+{
+    "random_forest": {
+        "accuracy": 0.9615,
+        "confusion_matrix": [
+            [
+                10,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                10,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                1,
+                9,
+                0,
+                0
+            ],
+            [
+                0,
+                0,
+                1,
+                11,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                0,
+                10
+            ]
+        ],
+        "report": {
+            "Clear Atmosphere": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "Low Haze": {
+                "precision": 0.9090909090909091,
+                "recall": 1.0,
+                "f1-score": 0.9523809523809523,
+                "support": 10.0
+            },
+            "Moderate Haze": {
+                "precision": 0.9,
+                "recall": 0.9,
+                "f1-score": 0.9,
+                "support": 10.0
+            },
+            "High Haze": {
+                "precision": 1.0,
+                "recall": 0.9166666666666666,
+                "f1-score": 0.9565217391304348,
+                "support": 12.0
+            },
+            "Severe Haze": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "accuracy": 0.9615384615384616,
+            "macro avg": {
+                "precision": 0.9618181818181817,
+                "recall": 0.9633333333333333,
+                "f1-score": 0.9617805383022775,
+                "support": 52.0
+            },
+            "weighted avg": {
+                "precision": 0.9632867132867133,
+                "recall": 0.9615384615384616,
+                "f1-score": 0.9615782767956682,
+                "support": 52.0
+            }
+        }
+    },
+    "svm": {
+        "accuracy": 0.9808,
+        "confusion_matrix": [
+            [
+                10,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                10,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                1,
+                9,
+                0,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                12,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                0,
+                10
+            ]
+        ],
+        "report": {
+            "Clear Atmosphere": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "Low Haze": {
+                "precision": 0.9090909090909091,
+                "recall": 1.0,
+                "f1-score": 0.9523809523809523,
+                "support": 10.0
+            },
+            "Moderate Haze": {
+                "precision": 1.0,
+                "recall": 0.9,
+                "f1-score": 0.9473684210526315,
+                "support": 10.0
+            },
+            "High Haze": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 12.0
+            },
+            "Severe Haze": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "accuracy": 0.9807692307692307,
+            "macro avg": {
+                "precision": 0.9818181818181818,
+                "recall": 0.9800000000000001,
+                "f1-score": 0.9799498746867169,
+                "support": 52.0
+            },
+            "weighted avg": {
+                "precision": 0.9825174825174826,
+                "recall": 0.9807692307692307,
+                "f1-score": 0.9807210333526123,
+                "support": 52.0
+            }
+        }
+    },
+    "logistic_regression": {
+        "accuracy": 0.9615,
+        "confusion_matrix": [
+            [
+                10,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                10,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                0,
+                10,
+                0,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                12,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                2,
+                8
+            ]
+        ],
+        "report": {
+            "Clear Atmosphere": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "Low Haze": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "Moderate Haze": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 10.0
+            },
+            "High Haze": {
+                "precision": 0.8571428571428571,
+                "recall": 1.0,
+                "f1-score": 0.9230769230769231,
+                "support": 12.0
+            },
+            "Severe Haze": {
+                "precision": 1.0,
+                "recall": 0.8,
+                "f1-score": 0.8888888888888888,
+                "support": 10.0
+            },
+            "accuracy": 0.9615384615384616,
+            "macro avg": {
+                "precision": 0.9714285714285715,
+                "recall": 0.96,
+                "f1-score": 0.9623931623931625,
+                "support": 52.0
+            },
+            "weighted avg": {
+                "precision": 0.967032967032967,
+                "recall": 0.9615384615384616,
+                "f1-score": 0.9608809993425378,
+                "support": 52.0
+            }
+        }
+    }
+}
