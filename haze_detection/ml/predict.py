@@ -9,7 +9,7 @@ Feature normalization -> ML prediction -> Haze classification -> Diagnostic Expl
 from pathlib import Path
 import sys
 import json
-from typing import Union, Dict, Any, Optional
+from typing import Union, Dict, Any, Optional, Sequence
 import numpy as np
 import pandas as pd
 import joblib
@@ -21,6 +21,74 @@ if str(PROJECT_ROOT) not in sys.path:
 import config
 from preprocessing.image_preprocessing import preprocess_image
 from features.feature_extraction import extract_all_features, FEATURE_NAMES
+
+
+# Piecewise-linear optical severity -> India NAQI (0-500) calibration knots (Option A)
+_SEVERITY_KNOTS = np.array([0.00, 0.12, 0.35, 0.58, 0.80, 1.00], dtype=np.float64)
+_INDIA_AQI_KNOTS = np.array([15.0, 38.0, 95.0, 170.0, 275.0, 435.0], dtype=np.float64)
+
+
+def get_india_aqi_category(aqi_score: float) -> Dict[str, Any]:
+    """Returns the matching India CPCB NAQI category metadata for a score in [0, 500]."""
+    clamped = int(np.clip(round(aqi_score), 0, 500))
+    for cat in config.INDIA_AQI_CATEGORIES:
+        if cat["min"] <= clamped <= cat["max"]:
+            return cat
+    return config.INDIA_AQI_CATEGORIES[-1]
+
+
+def estimate_indian_aqi_range(
+    haze_index: float,
+    probabilities: Sequence[float],
+    confidence: float
+) -> Dict[str, Any]:
+    """
+    Estimates an India NAQI (0-500) score range from the physical Haze Index
+    and classifier posterior probabilities using piecewise calibration.
+    """
+    probs = np.asarray(probabilities, dtype=np.float64)
+    prob_sum = float(np.sum(probs))
+    if prob_sum > 0.0:
+        probs = probs / prob_sum
+    else:
+        probs = np.array([1.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+
+    # Expected tier normalized to [0, 1] across the 5 haze classes (0..4)
+    tier_indices = np.arange(len(probs), dtype=np.float64)
+    max_tier = max(1.0, float(len(probs) - 1))
+    prob_severity = float(np.dot(tier_indices, probs)) / max_tier
+
+    hi_norm = float(np.clip(haze_index / 100.0, 0.0, 1.0))
+    severity = float(np.clip(0.65 * prob_severity + 0.35 * hi_norm, 0.0, 1.0))
+
+    aqi_midpoint = int(np.clip(round(float(np.interp(severity, _SEVERITY_KNOTS, _INDIA_AQI_KNOTS))), 0, 500))
+
+    # Range half-width scales with AQI magnitude and classifier uncertainty
+    clamped_conf = float(np.clip(confidence, 0.0, 1.0))
+    half_width = int(round(18.0 + 0.04 * aqi_midpoint + 30.0 * (1.0 - clamped_conf)))
+
+    aqi_low = max(0, aqi_midpoint - half_width)
+    aqi_high = min(500, aqi_midpoint + half_width)
+
+    mid_cat = get_india_aqi_category(aqi_midpoint)
+    low_cat = get_india_aqi_category(aqi_low)
+    high_cat = get_india_aqi_category(aqi_high)
+
+    if low_cat["label"] == high_cat["label"]:
+        range_category = low_cat["label"]
+    else:
+        range_category = f"{low_cat['label']} - {high_cat['label']}"
+
+    return {
+        "aqi_low": aqi_low,
+        "aqi_high": aqi_high,
+        "aqi_midpoint": aqi_midpoint,
+        "aqi_range_str": f"{aqi_low} - {aqi_high}",
+        "aqi_category": mid_cat["label"],
+        "aqi_range_category": range_category,
+        "aqi_color": mid_cat["color"],
+        "aqi_health_impact": mid_cat["health_impact"]
+    }
 
 
 class HazePredictor:
@@ -159,7 +227,14 @@ class HazePredictor:
             for i in range(5)
         }
 
-        # 5. Generate Explanation
+        # 5. Estimate India NAQI (0-500) Score Range from optical severity
+        india_aqi = estimate_indian_aqi_range(
+            haze_index=haze_index,
+            probabilities=probabilities,
+            confidence=confidence
+        )
+
+        # 6. Generate Explanation
         explanation = self.generate_explanation(
             predicted_label=predicted_label,
             haze_index=haze_index,
@@ -170,12 +245,17 @@ class HazePredictor:
             confidence=confidence,
             features_dict=features_dict
         )
+        explanation += (
+            f" Estimated India NAQI range is {india_aqi['aqi_range_str']} "
+            f"({india_aqi['aqi_range_category']})."
+        )
 
         # Environmental Regulatory Disclaimer
         aqi_disclaimer = (
-            "NOTICE: The optical Haze Index (HI 0-100) measures optical atmospheric scattering and visual degradation. "
-            "While correlated with airborne particulate matter, it is not an official regulatory AQI or direct PM2.5/PM10 "
-            "mass sensor reading. For legal environmental health advisories, consult local certified air quality monitoring stations."
+            "NOTICE: The optical Haze Index (HI 0-100) and Estimated India AQI Range (0-500) are derived from optical "
+            "atmospheric scattering and visual degradation in the image. While correlated with airborne particulate matter, "
+            "they are not official CPCB sensor measurements of PM2.5/PM10 or gaseous pollutants. For official health advisories, "
+            "consult certified local air quality monitoring stations."
         )
 
         return {
@@ -184,6 +264,15 @@ class HazePredictor:
             "confidence": round(confidence, 4),
             "class_probabilities": class_probabilities,
             "haze_index": haze_index,
+            "india_aqi": india_aqi,
+            "aqi_low": india_aqi["aqi_low"],
+            "aqi_high": india_aqi["aqi_high"],
+            "aqi_midpoint": india_aqi["aqi_midpoint"],
+            "aqi_range_str": india_aqi["aqi_range_str"],
+            "aqi_category": india_aqi["aqi_category"],
+            "aqi_range_category": india_aqi["aqi_range_category"],
+            "aqi_color": india_aqi["aqi_color"],
+            "aqi_health_impact": india_aqi["aqi_health_impact"],
             "dark_channel_value": round(features_dict["dark_channel_mean"], 4),
             "contrast_value": round(features_dict["rms_contrast"], 4),
             "saturation_value": round(features_dict["saturation_mean"], 4),

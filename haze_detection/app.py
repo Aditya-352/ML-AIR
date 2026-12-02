@@ -162,7 +162,7 @@ if page == "🏠 1. Home":
         """)
 
     with col_right:
-        st.subheader("📋 5-Tier Classification Scale")
+        st.subheader("📋 5-Tier Haze Classification Scale")
         st.markdown("""
         | Level | Category | Haze Index (HI) | Visual Characteristics |
         | :---: | :--- | :---: | :--- |
@@ -171,6 +171,18 @@ if page == "🏠 1. Home":
         | **2** | **Moderate Haze**| **50 – 65** | Noticeable horizon washout |
         | **3** | **High Haze** | **65 – 75** | Colors faded, contrast significantly impaired |
         | **4** | **Severe Haze**| **75 – 100** | Sky & ground near indistinguishable, dense airlight |
+        """)
+
+        st.subheader("🇮🇳 India NAQI Reference Scale (0–500)")
+        st.markdown("""
+        | India AQI Range | Category | Associated Health Impact (CPCB) |
+        | :---: | :--- | :--- |
+        | **0 – 50** | **Good** | Minimal impact |
+        | **51 – 100** | **Satisfactory** | Minor breathing discomfort to sensitive people |
+        | **101 – 200** | **Moderate** | Breathing discomfort with lung/heart disease |
+        | **201 – 300** | **Poor** | Breathing discomfort on prolonged exposure |
+        | **301 – 400** | **Very Poor** | Respiratory illness on prolonged exposure |
+        | **401 – 500** | **Severe** | Affects healthy people & seriously impacts patients |
         """)
 
         st.subheader("⚙️ System Pipeline")
@@ -191,7 +203,7 @@ if page == "🏠 1. Home":
         [ Supervised ML Classifier ]
                │
                ▼
-        [ Predicted Tier + Calibrated HI (0-100) ]
+        [ Predicted Tier + HI (0-100) + Est. India AQI (0-500) ]
         ```
         """)
 
@@ -230,26 +242,67 @@ elif page == "🔍 2. Image Detection":
         st.markdown("---")
 
         # Top Results Cards
-        c1, c2, c3, c4 = st.columns([1.5, 1.2, 1.2, 1.2])
+        c1, c2, c3, c4, c5 = st.columns([1.4, 1.5, 1.1, 1.0, 1.0])
 
         class_id = result["predicted_class_id"]
         tier_color = get_tier_color(class_id)
+        aqi_color = result["aqi_color"]
+        aqi_low = result["aqi_low"]
+        aqi_high = result["aqi_high"]
+        left_pct = (aqi_low / 500.0) * 100.0
+        width_pct = max(2.0, ((aqi_high - aqi_low) / 500.0) * 100.0)
 
         with c1:
             st.markdown(f"""
-            <div style="background-color: {tier_color}15; border: 2px solid {tier_color}; border-radius: 8px; padding: 1rem; text-align: center;">
-                <span style="font-size: 0.9rem; color: #555; text-transform: uppercase;">Predicted Category</span>
-                <h2 style="color: {tier_color}; margin: 0.3rem 0;">{result['predicted_category']}</h2>
-                <span style="font-size: 0.95rem; font-weight: 600;">Model: {result['model_used'].replace('_', ' ').title()}</span>
+            <div style="background-color: {tier_color}15; border: 2px solid {tier_color}; border-radius: 8px; padding: 0.9rem; text-align: center;">
+                <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Predicted Category</span>
+                <h3 style="color: {tier_color}; margin: 0.25rem 0;">{result['predicted_category']}</h3>
+                <span style="font-size: 0.85rem; font-weight: 600;">Model: {result['model_used'].replace('_', ' ').title()}</span>
             </div>
             """, unsafe_allow_html=True)
 
         with c2:
-            st.metric("Calibrated Haze Index", f"{result['haze_index']:.1f} / 100", f"Tier {class_id}")
+            st.markdown(f"""
+            <div style="background-color: {aqi_color}15; border: 2px solid {aqi_color}; border-radius: 8px; padding: 0.9rem; text-align: center;">
+                <span style="font-size: 0.85rem; color: #555; text-transform: uppercase;">Est. India AQI (NAQI)</span>
+                <h3 style="color: {aqi_color}; margin: 0.25rem 0;">{result['aqi_range_str']}</h3>
+                <span style="font-size: 0.85rem; font-weight: 600;">{result['aqi_range_category']}</span>
+            </div>
+            """, unsafe_allow_html=True)
+
         with c3:
-            st.metric("Model Confidence", f"{result['confidence'] * 100:.1f}%", "Posterior Probability")
+            st.metric("Calibrated Haze Index", f"{result['haze_index']:.1f} / 100", f"Tier {class_id}")
         with c4:
+            st.metric("Model Confidence", f"{result['confidence'] * 100:.1f}%", "Posterior Prob.")
+        with c5:
             st.metric("Haze Veil Ratio", f"{result['features_dict']['haze_veil_ratio']*100:.1f}%", "Area Blanketed")
+
+        # India NAQI 0-500 Visual Range Indicator
+        st.markdown(f"""
+        <div style="margin: 1rem 0 0.5rem 0; padding: 0.9rem 1rem; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #e1e4e8;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                <span style="font-weight: 600; color: #1e3d59;">🇮🇳 India NAQI Spectrum (0–500) — Estimated Range: {result['aqi_range_str']} ({result['aqi_category']})</span>
+                <span style="font-size: 0.85rem; color: #555;">Midpoint: ~{result['aqi_midpoint']}</span>
+            </div>
+            <div style="position: relative; height: 22px; border-radius: 6px; overflow: hidden; display: flex; border: 1px solid #ccc;">
+                <div style="width: 10%; background: #00B050;" title="Good (0-50)"></div>
+                <div style="width: 10%; background: #66BB6A;" title="Satisfactory (51-100)"></div>
+                <div style="width: 20%; background: #E6A800;" title="Moderate (101-200)"></div>
+                <div style="width: 20%; background: #FF7F00;" title="Poor (201-300)"></div>
+                <div style="width: 20%; background: #E53935;" title="Very Poor (301-400)"></div>
+                <div style="width: 20%; background: #990000;" title="Severe (401-500)"></div>
+                <div style="position: absolute; left: {left_pct:.1f}%; width: {width_pct:.1f}%; top: 0; bottom: 0; background: rgba(255,255,255,0.45); border: 2px solid #111; box-sizing: border-box;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #666; margin-top: 0.25rem;">
+                <span>0 (Good)</span><span>50</span><span>100 (Satis.)</span><span>200 (Mod.)</span><span>300 (Poor)</span><span>400 (V. Poor)</span><span>500 (Severe)</span>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.88rem; color: #333;">
+                <strong>Health Impact ({result['aqi_category']}):</strong> {result['aqi_health_impact']}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.info(f"**Diagnostic Summary:** {result['explanation']}")
 
         # Input Image Display
         st.subheader("Uploaded Outdoor Image")
